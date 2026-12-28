@@ -4605,7 +4605,7 @@ const soli8=solidify;solidify=()=>{soli8();for(const v of PARKED){if(driving&&ca
 const vehicles=()=>[bike,myCar,...PARKED].filter(v=>v&&v.visible&&near(v.position.x,v.position.z,3.3)).sort((a,b)=>a.position.distanceTo(me.g.position)-b.position.distanceTo(me.g.position));
 // ---- upgrade pads replace the button (U still works) ----
 const pads=[];let onPad=true;
-const padAt=i=>{if(!i)return[5.2,-3.4];const[x,z,d]=SPOT[i];return i==7?[x+7.6,z+5.6]:i==12?[x+7,z]:[x-6.4,z+5.6*d]};
+const padAt=i=>{if(!i)return[5.2,-3.4];const[x,z,d]=SPOT[i];return i==10||i==11?[x+2.9,z+6.1]:i==7?[x+7.6,z+5.6]:i==12?[x+7,z]:[x-6.4,z+5.6*d]};
 function upPad(i){const[x,z]=padAt(i),g=group(x,0,z,scene);cyl(g,.8,.8,.08,0xffc62e,0,.06,0);const e=sprite('⬆️');e.position.y=1.3;g.add(e);pads[i]=g}
 // ---- carrying: auto pickup, DROP ----
 let noAuto=null,had='',ghost=null,popT=1,wasPark=false;const crate=new THREE.Group();box(crate,.55,.4,.45,0xc9a06a,0,0,0);box(crate,.57,.08,.14,0x8a5a34,0,.2,0);
@@ -4638,13 +4638,13 @@ const up8=update;update=dt=>{if(tall())return;up8(dt);if(!ready)return;const p=m
  if(h&&h!='food'){if(crate.parent!==me.hand)me.hand.add(crate)}else if(crate.parent)crate.parent.remove(crate);
  if(ghost){ghost.t+=dt*2.5;ghost.o.position.lerpVectors(ghost.from,ghost.to,Math.min(1,ghost.t));ghost.o.position.y+=Math.sin(Math.min(1,ghost.t)*3.14);ghost.o.scale.setScalar(Math.max(.1,1-ghost.t*.6));if(ghost.t>=1){scene.remove(ghost.o);ghost=null}}
  // pads open the upgrade menu when you step on them
- let on=false;for(let i=0;i<BIZ.length;i++){if(!isOpen(i))continue;if(!pads[i])upPad(i);if(near(...padAt(i),.8))on=true}if(on&&!onPad&&!driving&&tut<0){keys={};$('shop').hidden=false;shop()}onPad=on;
+
  const park=here()==12;if(park&&!wasPark)dist=Math.max(dist,26);if(!park&&wasPark)dist=touch?14:11;wasPark=park;
  if(RT[12]&&RT[12].g&&isOpen(12)){RT[12].g.visible=p.z<-20;if(window.TREEM&&!parkTrees){parkTrees=group(0,0,0,RT[12].g);const b=sizeOf(TREEM),k=7/(b.max.y-b.min.y),c=b.getCenter(V());for(const[tx,tz]of[[-47,-70],[47,-70],[-12,-70],[12,-70],[-47,-100],[47,-100],[-8,-112],[-8,-130],[-47,-140],[47,-140],[0,-140],[-14,-140]]){const m=TREEM.clone(true);m.scale.multiplyScalar(k);m.position.sub(V().set(c.x,b.min.y,c.z).multiplyScalar(k));group(tx,0,tz,parkTrees).add(m);const s=[tx-.5,tx+.5,tz-.5,tz+.5];RT[12].hit.push(s)}}}
  sun.position.set(p.x+12,22,p.z+10);sun.target.position.set(p.x,0,p.z);sun.target.updateMatrixWorld()};
 const here8=here;here=()=>{const p=me.g.position;return isOpen(12)&&Math.abs(p.x)<51&&p.z<-65?12:here8()};
 const hud8=hud;hud=()=>{hud8();const b=$('hud').querySelector('b');if(b&&b.textContent[0]=='$'){b.nextSibling&&b.nextSibling.remove();b.remove()}};
-setInterval(()=>{const on=running&&$('shop').hidden;$('cash').hidden=!running;$('cash').innerHTML='💵 $'+S.money.toLocaleString('en-US');$('dropB').hidden=!on||driving||!holding();$('turn').hidden=!tall();
+setInterval(()=>{const on=running&&$('shop').hidden;$('cash').hidden=!running;$('dropB').hidden=!on||driving||!holding();$('turn').hidden=!tall();
  const F=$('bKeyF'),Sp=$('bSpace');if(F){F.style.display=driving||(ready&&vehicles().length)?'':'none';F.textContent=driving?'EXIT':'DRIVE';Sp.textContent=driving?'BRAKE':'⤴'}},150);
 const set8=setup;setup=()=>{set8();hud()};
 document.head.insertAdjacentHTML('beforeend',`<style>#cash{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:8;font:900 34px "Trebuchet MS",sans-serif;color:#fff;background:linear-gradient(#53d65a,#1f8f35);border:4px solid #ffd23f;border-radius:40px;padding:4px 30px;box-shadow:0 5px 0 #7a5200,0 8px 18px #0006;text-shadow:0 3px 0 #0b4d18;white-space:nowrap}
@@ -4653,6 +4653,47 @@ document.head.insertAdjacentHTML('beforeend',`<style>#cash{position:fixed;top:ca
 #turn{position:fixed;inset:0;z-index:50;background:#0d2350;color:#fff;display:grid;place-content:center;text-align:center;font-size:22px}#turn div{font-size:70px}
 .touch #bar{left:auto!important;right:6px!important;top:84px!important;bottom:auto!important;transform:none!important}.touch #tut{top:66px!important}.touch #ord{top:132px}#bKeyQ{display:none!important}#pad #bKeyF,#pad #bSpace{font-size:12px;font-weight:bold}
 @media(max-height:500px){#cash{font-size:22px;padding:2px 18px}#tut{top:50px!important;font-size:12px}#hud,#goal{font-size:11px}#dropB{bottom:200px;font-size:18px;padding:10px 18px}}</style>`);
+// ===== unlock squares: stand on one and your money pours into it =====
+S.pad=S.pad||{};const ICON={tables:'🪑',menu:'🍔',cook:'🔥',tray:'🍽️',shoes:'👟',queue:'🚶',size:'🏠',store:'📦',decor:'💡',online:'📱',rider:'🛵',chef:'👨‍🍳',waiter:'🤵',cashier:'💵',cleaner:'🧹',assistant:'🧑‍🍳'};
+function offers(i){if(!i)return[...Object.keys(UP).filter(k=>lv(k)<UP[k][2]&&!(k=='tables'&&lv(k)>=2&&!lv('size'))).map(k=>({id:k+lv(k),k,name:UP[k][0],icon:ICON[k],cost:cost(k)})),...Object.keys(STAFF).filter(k=>!lv(k)).map(k=>({id:k,k,hire:1,name:'Hire '+STAFF[k][0],icon:ICON[k],cost:STAFF[k][1]}))];
+ const b=BIZ[i],s=st(b[0]),u=ups(b);return[...u.map((a,k)=>({id:'u'+k+'-'+s.up[k],k,name:a[0],icon:b[2],cost:price(i,k,s.up[k]),full:s.up[k]>=a[1]})).filter(o=>!o.full),...b[7].map((n,k)=>({id:'h'+k,k,hire:1,name:'Hire '+n,icon:'🧑‍💼',cost:wage(i,k),full:s.hired[k]})).filter(o=>!o.full)]}
+const nextOffer=i=>offers(i).sort((a,b)=>a.cost-b.cost)[0];
+function give9(i,o){if(!i){S.up[o.k]=lv(o.k)+1;if(o.hire){hire(o.k);if(STAFF[o.k])skin(staff[o.k],0x7b2cbf,o.k=='chef'||o.k=='assistant')}else{customers.forEach(u=>{if(u.table){drop(u);u.gone=true}});customers=customers.filter(u=>!u.gone);stations.forEach(s=>s.item&&take(s));build()}}
+ else{const s=st(BIZ[i][0]);o.hire?s.hired[o.k]=1:s.up[o.k]++;buildShop(i)}
+ jingle(523,659,784,1047);say(o.name+' unlocked!');save();check()}
+const squares=[],cards=[],money=[];const glass=new THREE.MeshBasicMaterial({color:0x3ee61c,transparent:true,opacity:.5,depthWrite:false}),haze=new THREE.MeshBasicMaterial({color:0x8dff5a,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});
+function square(i){const[x,z]=padAt(i),g=group(x,0,z,scene),f=new THREE.Mesh(new THREE.BoxGeometry(2.6,.04,2.6),glass);f.position.y=.09;g.add(f);const w=new THREE.Mesh(new THREE.BoxGeometry(2.6,.8,2.6),haze);w.position.y=.5;g.add(w);
+ for(const[a,b,along]of[[0,-1.4,1],[0,1.4,1],[-1.4,0,0],[1.4,0,0]])for(let j=-2;j<=2;j++)box(g,along?.36:.1,.05,along?.1:.36,0xffffff,a+(along?j*.56:0),.13,b+(along?0:j*.56));
+ const c=document.createElement('div');c.className='unlock';document.body.append(c);squares[i]=g;cards[i]=c}
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.75,.07,8,36),new THREE.MeshBasicMaterial({color:0xffe27a}));halo.rotation.x=Math.PI/2;scene.add(halo);
+function cashFly(x,z,amt){const coin=Math.random()<.4,m=new THREE.Mesh(coin?new THREE.CylinderGeometry(.14,.14,.05,14):new THREE.BoxGeometry(.46,.03,.24),M(coin?0xffc62e:0x58c46a));m.position.set(me.g.position.x,1.3,me.g.position.z);scene.add(m);money.push({m,t:0,from:m.position.clone(),to:new THREE.Vector3(x+Math.random()*1.6-.8,.15,z+Math.random()*1.6-.8)})}
+let armed=null,flyT=0,sum=0,popT9=0;const pops=[];
+function pop9(x,z,n){const c=document.createElement('canvas');c.width=256;c.height=96;const k=c.getContext('2d');k.font='900 64px sans-serif';k.textAlign='center';k.lineWidth=12;k.strokeStyle='#1f6b22';k.strokeText('-$'+n,128,70);k.fillStyle='#fff';k.fillText('-$'+n,128,70);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(1.5,.56,1);s.position.set(x+Math.random()-.5,1.4,z);scene.add(s);pops.push({s,t:0})}
+const up9=update;update=dt=>{up9(dt);if(!ready)return;const p=me.g.position;let on=null;
+ for(let i=0;i<BIZ.length;i++){if(!isOpen(i))continue;const o=nextOffer(i);if(!squares[i])square(i);squares[i].visible=!!o;if(!o){cards[i].hidden=true;continue}
+  const[x,z]=padAt(i);squares[i].position.set(x,0,z);let e=S.pad[i];if(e&&e.id!=o.id){S.money+=e.paid;S.spent-=e.paid;e=null}if(!e)e=S.pad[i]={id:o.id,paid:0};
+  if(!driving&&tut<0&&Math.abs(p.x-x)<1.3&&Math.abs(p.z-z)<1.3){on=i;if(armed!==i&&armed!=='done'){sum=Math.min(o.cost-e.paid,S.money,sum+Math.max(25,o.cost/2)*dt);const n=Math.floor(sum);
+     if(n>0){sum-=n;S.money-=n;S.spent+=n;e.paid+=n;popT9+=n;if((flyT+=dt)>.06){flyT=0;cashFly(x,z);beep(700+500*e.paid/o.cost,.05)}}
+     if(e.paid>=o.cost){delete S.pad[i];armed='done';give9(i,o);continue}}}
+  const c=cards[i],v=new THREE.Vector3(x,2.3,z).project(cam),show=running&&$('shop').hidden&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1&&Math.hypot(p.x-x,p.z-z)<12;c.hidden=!show;if(!show)continue;
+  c.style.left=(v.x+1)/2*innerWidth+'px';c.style.top=(1-v.y)/2*innerHeight+'px';const h=`<span>${o.icon}</span><div><b>${o.name}</b><small>Cash: <em>$${e.paid}</em> / $${o.cost}</small></div><i style="--p:${e.paid/o.cost*360}deg"></i>`;if(c.innerHTML!=h)c.innerHTML=h}
+ if(on===null){armed=null;sum=0}halo.visible=on!==null;halo.position.set(p.x,.14,p.z);
+ if(popT9>0&&(flyT9+=dt)>.45){flyT9=0;pop9(...padAt(on??0),popT9);popT9=0}
+ for(const f of money){f.t+=dt*2.2;const q=Math.min(1,f.t);f.m.position.lerpVectors(f.from,f.to,q);f.m.position.y+=Math.sin(q*3.14)*1.4;f.m.rotation.x+=dt*9;f.m.rotation.y+=dt*6;if(f.t>2.2){scene.remove(f.m);f.m.geometry.dispose();f.dead=1}}
+ for(let j=money.length-1;j>=0;j--)if(money[j].dead)money.splice(j,1);
+ for(let j=pops.length-1;j>=0;j--){const q=pops[j];q.t+=dt;q.s.position.y+=dt*1.2;if(q.t>1){scene.remove(q.s);q.s.material.map.dispose();pops.splice(j,1)}}};
+let flyT9=0;
+// top of the screen: cash, level bar and the next thing to unlock
+setInterval(()=>{if(!running){cards.forEach(c=>c&&(c.hidden=true));return}const h=Math.max(0,here()),all=h?12:Object.values(UP).reduce((a,u)=>a+u[2],0)+5,left=h?(s=>ups(BIZ[h]).reduce((a,u,k)=>a+u[1]-s.up[k],0)+s.hired.filter(x=>!x).length)(st(BIZ[h][0])):Object.keys(UP).reduce((a,k)=>a+UP[k][2]-lv(k),0)+Object.keys(STAFF).filter(k=>!lv(k)).length;
+ const tot=h?ups(BIZ[h]).reduce((a,u)=>a+u[1],0)+5:all,o=ready&&nextOffer(h),html=`<b>$${S.money.toLocaleString('en-US')}</b><u><i style="width:${(tot-left)/tot*100}%"></i><s>Level ${1+Math.floor((tot-left)/4)}</s></u><small>${o?'Unlock '+o.name+'!':'Fully upgraded!'}</small>`;if($('cash').innerHTML!=html)$('cash').innerHTML=html},160);
+document.head.insertAdjacentHTML('beforeend',`<style>#cash{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:center;text-shadow:none!important;pointer-events:none}
+#cash b{display:block;font:900 40px "Trebuchet MS",sans-serif;color:#3fcf3f;-webkit-text-stroke:7px #17451a;paint-order:stroke fill;line-height:1.05}
+#cash u{display:block;position:relative;width:190px;height:22px;margin:auto;background:#3d4657;border:3px solid #fff;border-radius:14px;overflow:hidden;text-decoration:none}#cash u i{position:absolute;left:0;top:0;bottom:0;background:#4be02b}#cash s{position:relative;display:block;text-decoration:none;font:bold 14px/22px sans-serif;color:#fff}
+#cash small{font:900 15px sans-serif;color:#fff;-webkit-text-stroke:4px #3a1f12;paint-order:stroke fill}#tut{top:104px!important}
+.unlock{position:fixed;transform:translate(-50%,-100%);z-index:2;pointer-events:none;background:#fff;border-radius:14px;padding:7px 12px;display:flex;gap:9px;align-items:center;white-space:nowrap;box-shadow:0 5px 0 #0003;color:#222}
+.unlock[hidden]{display:none}.unlock:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}.unlock span{font-size:28px}.unlock b{display:block;font-size:14px;text-transform:uppercase}.unlock small{font-weight:bold;font-size:13px}.unlock em{color:#22a32e;font-style:normal}
+.unlock i{width:24px;height:24px;border-radius:50%;background:conic-gradient(#33c24a var(--p),#ddd 0);-webkit-mask:radial-gradient(circle,#0000 7px,#000 8px)}
+@media(max-height:500px){#cash b{font-size:26px;-webkit-text-stroke-width:5px}#cash u{width:130px;height:16px}#cash s{font-size:11px;line-height:16px}#cash small{font-size:11px}#tut{top:80px!important}.unlock{transform:translate(-50%,-100%) scale(.82)}}</style>`);
 // loading screen, device choice, touch controls
 const scr=$('load');
 function device(d){scr.remove();if(d=='computer')return;S.q='High';quality();dist=d=='phone'?14:13;document.body.classList.add('touch',d);
