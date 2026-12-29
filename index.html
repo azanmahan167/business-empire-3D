@@ -4574,9 +4574,8 @@ const farUp=update;let farT=0;update=dt=>{farUp(dt);if(!ready||(farT+=dt)<.25)re
 // ===== money counter, auto pickup + DROP, vehicles, upgrade pads, auto device, huge park =====
 const touch=matchMedia('(pointer: coarse)').matches,DEV=!touch?'computer':Math.min(screen.width,screen.height)<600?'phone':'tablet';
 S.q='High';
-document.body.insertAdjacentHTML('beforeend','<div id="cash" hidden></div><button id="dropB" hidden>⬇ DROP</button><div id="turn" hidden><div>📱↻</div>Turn your phone sideways to play</div>');
-$('startB').onclick=()=>{if(touch){const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen():Promise.reject()).then(()=>screen.orientation.lock('landscape')).catch(()=>{})}device(DEV);$('play').onclick()};
-const tall=()=>touch&&innerHeight>innerWidth;
+document.body.insertAdjacentHTML('beforeend','<div id="cash" hidden></div><button id="dropB" hidden>⬇ DROP</button>');
+$('startB').onclick=()=>{device(DEV);$('play').onclick()};
 // ---- huge amusement park ----
 SPOT[12]=[0,-80,1];
 [[36,-28,-37],[15,-27,-3],[42,21,-40],[17,25,-3]].forEach(([s,x,z],j)=>{RIDES[j][4]=s;RIDES[j][5]=x;RIDES[j][6]=z});
@@ -4632,7 +4631,7 @@ function autoPick(){const p=me.g.position;if(noAuto){if(p.distanceTo(noAuto)<2.5
  else if(h==1){if(r.p.oven>=6/(1+.3*st('pz').up[0])&&close(4))UQ[1].use(1,r,4)}
  else if(h==10&&!r.tray&&close(0)&&st('hotel').rooms.some(d=>d.ask)){r.tray=1;mineH[10]=1;beep(700)}
  if(order&&!order.has&&!(lv('rider')&&order.t>=10)&&near(order.x,order.z,2)){order.has=true;say('Parcel picked up')}}
-const up8=update;update=dt=>{if(tall())return;up8(dt);if(!ready)return;const p=me.g.position;
+const up8=update;update=dt=>{up8(dt);if(!ready)return;const p=me.g.position;
  if(!driving)autoPick();
  const h=holding();if(h&&h!=had)popT=0;had=h;popT=Math.min(1,popT+dt*3);me.hand.scale.setScalar(.2+.8*popT);me.hand.position.y=.4+.7*popT;
  if(h&&h!='food'){if(crate.parent!==me.hand)me.hand.add(crate)}else if(crate.parent)crate.parent.remove(crate);
@@ -4644,7 +4643,7 @@ const up8=update;update=dt=>{if(tall())return;up8(dt);if(!ready)return;const p=m
  sun.position.set(p.x+12,22,p.z+10);sun.target.position.set(p.x,0,p.z);sun.target.updateMatrixWorld()};
 const here8=here;here=()=>{const p=me.g.position;return isOpen(12)&&Math.abs(p.x)<51&&p.z<-65?12:here8()};
 const hud8=hud;hud=()=>{hud8();const b=$('hud').querySelector('b');if(b&&b.textContent[0]=='$'){b.nextSibling&&b.nextSibling.remove();b.remove()}};
-setInterval(()=>{const on=running&&$('shop').hidden;$('cash').hidden=!running;$('dropB').hidden=!on||driving||!holding();$('turn').hidden=!tall();
+setInterval(()=>{const on=running&&$('shop').hidden;$('cash').hidden=!running;$('dropB').hidden=!on||driving||!holding();
  const F=$('bKeyF'),Sp=$('bSpace');if(F){F.style.display=driving||(ready&&vehicles().length)?'':'none';F.textContent=driving?'EXIT':'DRIVE';Sp.textContent=driving?'BRAKE':'⤴'}},150);
 const set8=setup;setup=()=>{set8();hud()};
 document.head.insertAdjacentHTML('beforeend',`<style>#cash{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:8;font:900 34px "Trebuchet MS",sans-serif;color:#fff;background:linear-gradient(#53d65a,#1f8f35);border:4px solid #ffd23f;border-radius:40px;padding:4px 30px;box-shadow:0 5px 0 #7a5200,0 8px 18px #0006;text-shadow:0 3px 0 #0b4d18;white-space:nowrap}
@@ -4694,6 +4693,22 @@ document.head.insertAdjacentHTML('beforeend',`<style>#cash{background:none!impor
 .unlock[hidden]{display:none}.unlock:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}.unlock span{font-size:28px}.unlock b{display:block;font-size:14px;text-transform:uppercase}.unlock small{font-weight:bold;font-size:13px}.unlock em{color:#22a32e;font-style:normal}
 .unlock i{width:24px;height:24px;border-radius:50%;background:conic-gradient(#33c24a var(--p),#ddd 0);-webkit-mask:radial-gradient(circle,#0000 7px,#000 8px)}
 @media(max-height:500px){#cash b{font-size:26px;-webkit-text-stroke-width:5px}#cash u{width:130px;height:16px}#cash s{font-size:11px;line-height:16px}#cash small{font-size:11px}#tut{top:80px!important}.unlock{transform:translate(-50%,-100%) scale(.82)}}</style>`);
+// ===== phones are always landscape: if the browser is upright, draw the game sideways (no sensors, no messages) =====
+{const prop=(o,n)=>Object.getOwnPropertyDescriptor(o,n),W=prop(window,'innerWidth'),H=prop(window,'innerHeight'),realW=()=>W.get.call(window),realH=()=>H.get.call(window),rot=()=>touch&&realH()>realW();
+ if(touch){
+  Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>rot()?realH():realW()});
+  Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>rot()?realW():realH()});
+  // finger positions must turn with the picture
+  const P=MouseEvent.prototype,cx=prop(P,'clientX').get,cy=prop(P,'clientY').get,mx=prop(P,'movementX').get,my=prop(P,'movementY').get,def=(n,f)=>Object.defineProperty(P,n,{configurable:true,get:f});
+  def('clientX',function(){return rot()?cy.call(this):cx.call(this)});def('clientY',function(){return rot()?realW()-cx.call(this):cy.call(this)});
+  def('movementX',function(){return rot()?my.call(this):mx.call(this)});def('movementY',function(){return rot()?-mx.call(this):my.call(this)});
+  const layout=()=>{const b=document.body,r=rot(),s=document.documentElement.style;s.setProperty('--gw',innerWidth+'px');s.setProperty('--gh',innerHeight+'px');s.overflow='hidden';b.classList.toggle('rot',r);b.classList.toggle('short',innerHeight<=500);
+   b.style.cssText=r?`position:fixed;margin:0;top:0;left:${realW()}px;width:${innerWidth}px;height:${innerHeight}px;transform-origin:0 0;transform:rotate(90deg);overflow:hidden`:''};
+  addEventListener('resize',layout);layout();setTimeout(()=>dispatchEvent(new Event('resize')),0);
+  document.head.insertAdjacentHTML('beforeend',`<style>
+.touch #menu,.touch #shop{width:min(440px,calc(var(--gw)*.85));max-height:calc(var(--gh)*.85)}#party{width:min(420px,calc(var(--gw)*.86))!important;max-height:calc(var(--gh)*.86)!important}
+body.rot #art{width:min(var(--gw),calc(var(--gh)*1.776))}body.rot #menu,body.rot #shop{width:min(440px,calc(var(--gw)*.85));max-height:calc(var(--gh)*.85)}
+body.short #cash b{font-size:26px;-webkit-text-stroke-width:5px}body.short #cash u{width:130px;height:16px}body.short #cash s{font-size:11px;line-height:16px}body.short #cash small{font-size:11px}body.short #tut{top:80px!important;font-size:12px}body.short #hud,body.short #goal{font-size:11px}body.short .unlock{transform:translate(-50%,-100%) scale(.82)}body.short #dropB{bottom:200px;font-size:18px;padding:10px 18px}</style>`)}}
 // loading screen, device choice, touch controls
 const scr=$('load');
 function device(d){scr.remove();if(d=='computer')return;S.q='High';quality();dist=d=='phone'?14:13;document.body.classList.add('touch',d);
